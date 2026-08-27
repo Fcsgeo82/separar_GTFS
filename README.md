@@ -37,7 +37,7 @@ Script Python desenvolvido para extrair um conjunto de linhas (rotas) específic
 
 ## Como Usar
 
-1. Certifique-se de que o arquivo GTFS original se chama `GTFS_FASE2.zip` e está localizado na mesma pasta do script.
+1. Certifique-se de que o arquivo GTFS original se chama `GTFS.zip` e está localizado na mesma pasta do script.
 2. Execute o script Python:
    ```bash
    python extract_gtfs.py

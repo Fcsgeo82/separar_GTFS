@@ -4,7 +4,7 @@ import io
 
 def remove_gtfs():
     removed_routes = [
-    "998"
+    "LECD158"
 ]
 
     input_zip = 'GTFS.zip'

@@ -5,6 +5,14 @@ Registro de decisões, histórico e contexto detalhado. Complementa o `AGENTS.md
 
 ---
 
+## 2026-09-16 — Parâmetro CALENDARIOS_ALVO em 1_extract_gtfs.py
+
+- Adicionado o parâmetro `CALENDARIOS_ALVO` e suporte ao dicionário `_config` em `1_extract_gtfs.py`.
+- Permite filtrar viagens por `service_id` (ex.: `["EXCEP"]` para apenas excepcionalidades, `["U", "S", "D"]` para linhas regulares, ou lista vazia `[]` para ambos/todos).
+- As rotas em `routes.txt`, tarifas e calendários agora são estritamente sincronizados com as viagens sobreviventes.
+- `_config` pode ser passado diretamente para `filter_gtfs(_config)` ou injetado via módulo/globals.
+- Atualizado `.gitignore` para ignorar `GTFS_SemRotas.zip` e `__pycache__/`.
+
 ## 2026-08-28 — Expansão do banco de memória para toda C:\github_repositories
 
 - Criados `AGENTS.md` + `.opencode/memory.md` em 35 projetos da pasta

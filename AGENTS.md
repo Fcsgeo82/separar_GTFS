@@ -12,9 +12,11 @@ Linguagem: Python 3.8+ · dependência: `pandas` (apenas).
 ## Scripts
 
 - `1_extract_gtfs.py` — filtragem por inclusão. Lê `GTFS.zip`, mantém as rotas
-  da lista `target_routes` e grava `GTFS_Filtrado.zip`.
+  da lista `target_routes` e grava `GTFS_Filtrado.zip`. Suporta configuração via
+  dicionário `_config` e parâmetro `CALENDARIOS_ALVO` (filtrando por `service_id`,
+  ex.: `["EXCEP"]`, `["U", "S", "D"]` ou vazio para todos).
   Remove viagens com "garagem" (case-insensitive) em `trip_headsign` ou
-  `trip_short_name`. Função `filter_gtfs()`.
+  `trip_short_name`. Função `filter_gtfs(_config=None)`.
 - `2_remove_gtfs.py` — filtragem por exclusão. Lê `GTFS.zip`, remove as rotas
   da lista `removed_routes` e grava `GTFS_SemRotas.zip`. Função `remove_gtfs()`.
 

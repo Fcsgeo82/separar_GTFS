@@ -2,23 +2,31 @@ import zipfile
 import pandas as pd
 import io
 
-def remove_gtfs():
-    removed_routes = [
-    "LECD158"
-]
+# Configuração opcional externa ou padrão
+_config = globals().get('_config', {})
 
-    input_zip = 'GTFS.zip'
-    output_zip = 'GTFS_SemRotas.zip'
+def remove_gtfs(_config=None):
+    if _config is None:
+        _config = globals().get('_config', {})
+
+    removed_routes = _config.get("REMOVED_ROUTES", [
+    "LECD158"
+])
+
+    input_zip = _config.get("INPUT_ZIP", "GTFS.zip")
+    output_zip = _config.get("OUTPUT_ZIP", "GTFS_SemRotas.zip")
 
     print(f"Iniciando leitura de {input_zip}...")
 
     removed_route_ids = set()
+    removed_agency_ids = set()
     removed_trip_ids = set()
     removed_service_ids = set()
     removed_shape_ids = set()
     removed_stop_ids = set()
+    removed_fare_ids = set()
 
-    # Pass 1: Identifica todos os IDs relacionados às rotas a remover (routes -> trips -> stop_times)
+    # Pass 1: Identifica todos os IDs relacionados às rotas a remover (routes -> trips -> stop_times -> fares/agency)
     with zipfile.ZipFile(input_zip, 'r') as zin:
         if 'routes.txt' in zin.namelist():
             with zin.open('routes.txt') as f:
@@ -28,6 +36,10 @@ def remove_gtfs():
             else:
                 removed_routes_df = df_routes[df_routes['route_id'].isin(removed_routes)]
             removed_route_ids = set(removed_routes_df['route_id'].dropna())
+            if 'agency_id' in df_routes.columns:
+                agencies_removed = set(removed_routes_df['agency_id'].dropna())
+                agencies_kept = set(df_routes[~df_routes['route_id'].isin(removed_route_ids)]['agency_id'].dropna())
+                removed_agency_ids = agencies_removed - agencies_kept
             print(f"Rotas a remover: {len(removed_route_ids)}")
 
         if 'trips.txt' in zin.namelist() and removed_route_ids:
@@ -42,6 +54,14 @@ def remove_gtfs():
             if 'shape_id' in df_trips.columns:
                 removed_shape_ids = set(removed_trips['shape_id'].dropna()) - set(kept_trips['shape_id'].dropna())
             print(f"Trips a remover: {len(removed_trip_ids)}")
+
+        if 'fare_rules.txt' in zin.namelist() and removed_route_ids:
+            with zin.open('fare_rules.txt') as f:
+                df_fare_rules = pd.read_csv(f, dtype=str)
+            if 'route_id' in df_fare_rules.columns and 'fare_id' in df_fare_rules.columns:
+                fares_removed = set(df_fare_rules[df_fare_rules['route_id'].isin(removed_route_ids)]['fare_id'].dropna())
+                fares_kept = set(df_fare_rules[~df_fare_rules['route_id'].isin(removed_route_ids)]['fare_id'].dropna())
+                removed_fare_ids = fares_removed - fares_kept
 
         if 'stop_times.txt' in zin.namelist() and removed_trip_ids:
             with zin.open('stop_times.txt') as f:
@@ -69,7 +89,10 @@ def remove_gtfs():
 
             original_len = len(df)
 
-            if filename == 'routes.txt':
+            if filename == 'agency.txt':
+                if 'agency_id' in df.columns and removed_agency_ids:
+                    df = df[~df['agency_id'].isin(removed_agency_ids)]
+            elif filename == 'routes.txt':
                 if 'route_short_name' in df.columns:
                     df = df[~df['route_short_name'].isin(removed_routes)]
                 else:
@@ -98,7 +121,9 @@ def remove_gtfs():
                 if 'route_id' in df.columns:
                     df = df[~df['route_id'].isin(removed_route_ids)]
             elif filename == 'fare_attributes.txt':
-                if 'route_id' in df.columns:
+                if 'fare_id' in df.columns and removed_fare_ids:
+                    df = df[~df['fare_id'].isin(removed_fare_ids)]
+                elif 'route_id' in df.columns:
                     df = df[~df['route_id'].isin(removed_route_ids)]
 
             buffer = io.StringIO()

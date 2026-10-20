@@ -4,6 +4,17 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 
 O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [1.2.0] - 2026-09-16
+
+### Adicionado
+- Parâmetro `CALENDARIOS_ALVO` no script `1_extract_gtfs.py` (com suporte a configuração por `_config.get("CALENDARIOS_ALVO", ["EXCEP"])`), permitindo filtrar por tipos de viagem através de `service_id` (ex.: apenas excepcionais `["EXCEP"]`, linhas regulares `["U", "S", "D"]`, ou ambos/todos caso a lista esteja vazia).
+- Parâmetro `_config` opcional na função `filter_gtfs(_config=None)` permitindo configuração dinâmica via dicionário externo ou fallback direto via `globals()`.
+
+### Alterado
+- A gravação de `routes.txt` agora é sincronizada com as viagens sobreviventes aos filtros de calendário e garagem, evitando manter rotas órfãs sem viagens.
+
+---
+
 ## [1.1.0] - 2026-07-08
 
 ### Adicionado
